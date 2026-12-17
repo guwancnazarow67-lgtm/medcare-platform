@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from '_macros.html' import doctor_card, pager with context %}
+{% block title %}Shifokorlar — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Shifokorlar</h2>
+<form class="card mc-card p-3 mb-4"><div class="row g-2">
+  <div class="col-md-3"><input class="form-control" name="q" placeholder="Ism, klinika yoki manzil" value="{{ request.args.get('q','') }}"></div>
+  <div class="col-md-2"><select class="form-select" name="specialty"><option value="">Mutaxassislik</option>{% for s in specialties %}<option value="{{ s.id }}" {{ 'selected' if request.args.get('specialty')==s.id|string }}>{{ s.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="clinic"><option value="">Klinika</option>{% for c in clinics %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('clinic')==c.id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="number" name="max_price" placeholder="Maks. narx" value="{{ request.args.get('max_price','') }}"></div>
+  <div class="col-md-1"><select class="form-select" name="min_rating"><option value="">★</option>{% for i in range(1,6) %}<option value="{{ i }}" {{ 'selected' if request.args.get('min_rating')==i|string }}>{{ i }}+</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select class="form-select" name="sort"><option value="">Reyting bo'yicha</option><option value="price" {{ 'selected' if request.args.get('sort')=='price' }}>Narx ↑</option><option value="exp" {{ 'selected' if request.args.get('sort')=='exp' }}>Tajriba</option></select></div>
+  <div class="col-12 text-end"><a class="btn btn-light btn-sm" href="{{ url_for('doctors.index') }}">Tozalash</a> <button class="btn btn-primary btn-sm"><i class="fa-solid fa-filter"></i> Filtrlash</button></div></div></form>
+<p class="text-body-secondary">Topildi: <b>{{ pag.total }}</b> ta shifokor</p>
+<div class="row g-3">{% for d in pag.items %}<div class="col-sm-6 col-lg-4">{{ doctor_card(d) }}</div>{% else %}<div class="col-12"><div class="alert alert-warning">Shifokor topilmadi. Filtrlarni o'zgartirib ko'ring.</div></div>{% endfor %}</div>
+{{ pager(pag) }}</div>{% endblock %}

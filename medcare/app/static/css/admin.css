@@ -1,0 +1,10 @@
+/* Admin panel stili */
+.adm{display:flex;min-height:100vh;background:var(--bs-tertiary-bg)}
+.adm-side{width:240px;background:#0f2147;color:#fff;flex:none;position:sticky;top:0;height:100vh;padding:16px 10px}
+.adm-brand{font-size:1.3rem;font-weight:800;padding:8px 12px 18px}
+.adm-side .nav-link{color:#c7d2ea;border-radius:10px;margin-bottom:3px}.adm-side .nav-link i{width:22px}
+.adm-side .nav-link:hover,.adm-side .nav-link.active{background:rgba(255,255,255,.14);color:#fff}
+.adm-main{flex:1;min-width:0}.adm-top{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--bs-body-bg);box-shadow:0 1px 6px rgba(0,0,0,.08);position:sticky;top:0;z-index:5}
+.adm-stat{border-radius:16px!important}
+.adm-login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1d6fe8,#2ec4a6)}
+@media (max-width:991px){.adm-side{position:fixed;left:-250px;z-index:20;transition:.3s}.adm-side.open{left:0}}

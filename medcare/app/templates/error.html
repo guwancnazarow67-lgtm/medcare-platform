@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Xatolik {{ code }} — MedCare{% endblock %}
+{% block content %}<div class="container text-center py-5"><div class="display-1 fw-bold brand">{{ code }}</div><h3>{{ text }}</h3><a class="btn btn-primary mt-3" href="{{ url_for('main.index') }}">Bosh sahifaga qaytish</a></div>{% endblock %}

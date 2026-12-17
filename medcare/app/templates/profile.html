@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% from '_macros.html' import field, csrf, avatar with context %}
+{% block title %}Shaxsiy kabinet — MedCare{% endblock %}
+
+{% block content %}
+{% macro appt_row(a) %}<div class="border-bottom py-2 d-flex justify-content-between flex-wrap"><span><b>{{ a.doctor.full_name }}</b> · {{ a.date.strftime('%d.%m.%Y') }} {{ a.time.strftime('%H:%M') }}</span><span class="badge bg-{{ a.status_color }}">{{ a.status_label }}</span></div>{% endmacro %}<div class="container py-4"><h2 class="section-title">Shaxsiy kabinet</h2>
+<ul class="nav nav-pills mb-3 flex-wrap" role="tablist">{% for id, t in [('t1','Profil'),('t2','Parol'),('t3','Mening qabullarim'),('t4','Qabul tarixi'),('t5','Sevimli shifokorlar'),('t6','Bildirishnomalar'),('t7','AI tarixi'),('t8','Sozlamalar')] %}
+<li class="nav-item"><button class="nav-link {{ 'active' if loop.first }}" data-bs-toggle="pill" data-bs-target="#{{ id }}">{{ t }}</button></li>{% endfor %}</ul>
+<div class="tab-content card mc-card p-4">
+<div class="tab-pane fade show active" id="t1"><div class="alert alert-info">Sizning loginingiz: <b>{{ current_user.login }}</b></div>
+  <form method="post" action="{{ url_for('auth.profile_update') }}" novalidate>{{ pform.hidden_tag() }}<div class="row"><div class="col-md-4">{{ field(pform.first_name) }}</div><div class="col-md-4">{{ field(pform.last_name) }}</div><div class="col-md-4">{{ field(pform.phone) }}</div></div><button class="btn btn-primary">Saqlash</button></form></div>
+<div class="tab-pane fade" id="t2"><form method="post" action="{{ url_for('auth.change_password') }}" novalidate style="max-width:420px">{{ cform.hidden_tag() }}{{ field(cform.old) }}{{ field(cform.new) }}{{ field(cform.confirm) }}<button class="btn btn-primary">Parolni o'zgartirish</button></form></div>
+<div class="tab-pane fade" id="t3">{% for a in upcoming %}{{ appt_row(a) }}{% else %}<p class="text-body-secondary">Faol qabullar yo'q. <a href="{{ url_for('appointments.index') }}">Qabulga yozilish</a></p>{% endfor %}<a class="btn btn-sm btn-outline-primary mt-2" href="{{ url_for('appointments.index') }}">Boshqarish</a></div>
+<div class="tab-pane fade" id="t4">{% for a in history %}{{ appt_row(a) }}{% else %}<p class="text-body-secondary">Tarix bo'sh.</p>{% endfor %}</div>
+<div class="tab-pane fade" id="t5"><div class="row g-2">{% for d in current_user.favorites %}<div class="col-md-4"><a class="d-flex gap-2 align-items-center text-decoration-none border rounded p-2" href="{{ url_for('doctors.detail', doctor_id=d.id) }}">{{ avatar(d, 48) }}<span><b>{{ d.full_name }}</b><br><small>{{ d.specialty.name if d.specialty }}</small></span></a></div>{% else %}<p class="text-body-secondary">Sevimli shifokorlar yo'q.</p>{% endfor %}</div></div>
+<div class="tab-pane fade" id="t6">{% for n in notifications %}<div class="border-bottom py-2 {{ '' if n.is_read else 'fw-semibold' }}">{{ n.text }} <small class="text-body-secondary">{{ n.created_at.strftime('%d.%m %H:%M') }}</small></div>{% else %}<p class="text-body-secondary">Bildirishnomalar yo'q.</p>{% endfor %}<a class="btn btn-sm btn-outline-primary mt-2" href="{{ url_for('main.notifications') }}">Hammasi</a></div>
+<div class="tab-pane fade" id="t7">{% for c in conversations %}<div class="border-bottom py-2"><a href="{{ url_for('ai.index', c=c.id) }}">{{ c.title }}</a> <small class="text-body-secondary">{{ c.created_at.strftime('%d.%m.%Y') }}</small></div>{% else %}<p class="text-body-secondary">Suhbatlar yo'q.</p>{% endfor %}</div>
+<div class="tab-pane fade" id="t8"><div class="form-check form-switch fs-5"><input class="form-check-input" type="checkbox" id="darkSwitch"><label class="form-check-label" for="darkSwitch">Tungi rejim</label></div></div>
+</div></div>{% endblock %}

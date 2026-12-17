@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Qabulga yozilish — MedCare{% endblock %}
+{% block content %}<div class="container py-4">
+{% macro actions(a) %}
+  {% if a.status in ('pending','confirmed') %}<div class="d-flex flex-wrap gap-1">
+    {% if doctor_mode %}{% if a.status == 'pending' %}<form method="post" action="{{ url_for('appointments.status', appt_id=a.id) }}">{{ csrf() }}<input type="hidden" name="status" value="confirmed"><button class="btn btn-sm btn-success">Tasdiqlash</button></form>{% endif %}
+      {% if a.status == 'confirmed' %}<form method="post" action="{{ url_for('appointments.status', appt_id=a.id) }}">{{ csrf() }}<input type="hidden" name="status" value="done"><button class="btn btn-sm btn-secondary">Yakunlash</button></form>{% endif %}{% endif %}
+    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#rs{{ a.id }}">Vaqtni o'zgartirish</button>
+    <form method="post" action="{{ url_for('appointments.cancel', appt_id=a.id) }}" onsubmit="return confirm('Qabul bekor qilinsinmi?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Bekor qilish</button></form></div>
+    <div class="collapse mt-2" id="rs{{ a.id }}"><form method="post" action="{{ url_for('appointments.reschedule', appt_id=a.id) }}" class="row g-1 resched" data-doctor="{{ a.doctor_id }}" data-exclude="{{ a.id }}">{{ csrf() }}
+      <div class="col-6"><input type="date" name="date" class="form-control form-control-sm r-date" min="{{ today }}" required></div><div class="col-6"><select name="time" class="form-select form-select-sm r-time" required></select></div><div class="col-12"><button class="btn btn-sm btn-primary">Saqlash</button></div></form></div>
+  {% endif %}
+{% endmacro %}
+
+{% if doctor_mode %}
+  <h2 class="section-title">Mening qabul jadvalim</h2>
+  <div class="card mc-card p-2"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Sana</th><th>Vaqt</th><th>Bemor</th><th>Telefon</th><th>Tur</th><th>Izoh</th><th>Holat</th><th></th></tr></thead><tbody>
+  {% for a in items %}<tr><td>{{ a.date.strftime('%d.%m.%Y') }}</td><td>{{ a.time.strftime('%H:%M') }}</td><td>{{ a.patient_name }}</td><td>{{ a.phone }}</td><td>{{ a.kind_label }}</td><td>{{ a.note }}</td><td><span class="badge bg-{{ a.status_color }}">{{ a.status_label }}</span></td><td>{{ actions(a) }}</td></tr>
+  {% else %}<tr><td colspan="8" class="text-center text-body-secondary py-4">Qabullar yo'q. {% if not current_user.doctor_profile %}Sizga shifokor profili biriktirilmagan.{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>
+{% else %}
+<div class="row g-4"><div class="col-lg-5"><div class="card mc-card p-4"><h4 class="mb-3"><i class="fa-solid fa-calendar-plus text-primary"></i> Qabulga yozilish</h4>
+<form method="post" action="{{ url_for('appointments.book') }}" id="bookForm">{{ csrf() }}
+  <label class="form-label fw-semibold">Shifokor</label><select class="form-select mb-3" name="doctor_id" id="bDoctor" required><option value="">Shifokorni tanlang</option>
+    {% for d in doctors %}<option value="{{ d.id }}" {{ 'selected' if d.id == selected }}>{{ d.full_name }} — {{ d.specialty.name if d.specialty }} ({{ d.price|money }})</option>{% endfor %}</select>
+  <div class="row"><div class="col-6 mb-3"><label class="form-label fw-semibold">Sana</label><input type="date" class="form-control" name="date" id="bDate" min="{{ today }}" required></div>
+    <div class="col-6 mb-3"><label class="form-label fw-semibold">Vaqt</label><select class="form-select" name="time" id="bTime" required><option value="">Avval sanani tanlang</option></select></div></div>
+  <div class="mb-3"><label class="form-label fw-semibold">Ismingiz</label><input class="form-control" name="name" value="{{ current_user.full_name }}" required></div>
+  <div class="mb-3"><label class="form-label fw-semibold">Telefon</label><input class="form-control" name="phone" value="{{ current_user.phone }}" required></div>
+  <div class="mb-3"><label class="form-label fw-semibold">Qabul turi</label><select class="form-select" name="kind"><option value="clinic">Klinikada qabul</option><option value="online">Onlayn konsultatsiya</option></select></div>
+  <div class="mb-3"><label class="form-label fw-semibold">Qo'shimcha izoh</label><textarea class="form-control" name="note" rows="2" maxlength="500"></textarea></div>
+  <button class="btn btn-primary btn-lg w-100">Yozilish</button></form></div></div>
+<div class="col-lg-7"><h4 class="mb-3">Mening qabullarim</h4>
+  {% for a in items %}<div class="card mc-card p-3 mb-2"><div class="d-flex justify-content-between flex-wrap gap-2"><div><b>{{ a.doctor.full_name }}</b> <small class="text-body-secondary">{{ a.doctor.specialty.name if a.doctor.specialty }}</small>
+    <div><i class="fa-regular fa-calendar"></i> {{ a.date.strftime('%d.%m.%Y') }} <i class="fa-regular fa-clock ms-2"></i> {{ a.time.strftime('%H:%M') }} · {{ a.kind_label }}</div></div>
+    <span class="badge bg-{{ a.status_color }} align-self-start">{{ a.status_label }}</span></div><div class="mt-2">{{ actions(a) }}</div></div>
+  {% else %}<div class="alert alert-light border">Hozircha qabullar yo'q.</div>{% endfor %}</div></div>
+{% endif %}</div>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/appointments.js') }}"></script>{% endblock %}

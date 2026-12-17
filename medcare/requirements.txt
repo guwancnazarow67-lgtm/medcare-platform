@@ -1,0 +1,10 @@
+# MedCare — asosiy kutubxonalar (Python 3.10 – 3.13)
+Flask>=3.0,<4
+Flask-SQLAlchemy>=3.1,<4
+SQLAlchemy>=2.0,<3
+Flask-Login>=0.6.3,<0.7
+Flask-WTF>=1.2,<2
+Flask-Limiter>=3.5,<4
+Flask-Migrate>=4.0,<5
+python-dotenv>=1.0,<2
+requests>=2.31,<3

@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Bildirishnomalar — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><div class="d-flex justify-content-between"><h2 class="section-title">Bildirishnomalar</h2><form method="post">{{ csrf() }}<button class="btn btn-sm btn-outline-primary">Hammasini o'qilgan deb belgilash</button></form></div>
+{% for n in items %}<div class="card mc-card p-3 mb-2 {{ '' if n.is_read else 'border-primary' }}">{{ n.text }}<small class="text-body-secondary">{{ n.created_at.strftime('%d.%m.%Y %H:%M') }}</small></div>{% else %}<div class="alert alert-light border">Bildirishnomalar yo'q.</div>{% endfor %}</div>{% endblock %}

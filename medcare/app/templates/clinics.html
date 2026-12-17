@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Klinikalar — MedCare{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Klinikalar</h2><div class="row g-3">
+<div class="col-lg-5">{% for c in clinics %}<div class="card mc-card p-3 mb-3"><h5><i class="fa-solid fa-hospital text-primary"></i> {{ c.name }}</h5><p class="mb-1 small"><i class="fa-solid fa-location-dot text-danger"></i> {{ c.address }}</p><p class="mb-1 small"><i class="fa-solid fa-phone text-success"></i> {{ c.phone }}</p><p class="mb-2 small"><i class="fa-solid fa-clock"></i> {{ c.work_hours }}</p><p class="small text-body-secondary">{{ c.description }}</p>
+  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('doctors.index', clinic=c.id) }}">Shifokorlar ({{ c.doctors|length }})</a></div>{% else %}<div class="alert alert-light border">Klinikalar qo'shilmagan.</div>{% endfor %}</div>
+<div class="col-lg-7"><div id="map" style="height:520px;border-radius:16px"></div></div></div></div>{% endblock %}
+{% block scripts %}<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>window.MAP_POINTS = {{ points|tojson }};</script>{% endblock %}

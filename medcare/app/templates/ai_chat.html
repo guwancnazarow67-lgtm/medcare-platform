@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}AI yordamchi — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><div class="row g-3">
+<div class="col-lg-3"><div class="card mc-card p-2"><a class="btn btn-primary w-100 mb-2" href="{{ url_for('ai.index', new=1) }}"><i class="fa-solid fa-plus"></i> Yangi suhbat</a>
+  <div class="conv-list">{% for c in convs %}<div class="conv {{ 'active' if current and current.id == c.id }}"><a href="{{ url_for('ai.index', c=c.id) }}">{{ c.title }}</a>
+    <form method="post" action="{{ url_for('ai.delete', cid=c.id) }}" onsubmit="return confirm('Suhbat o\'chirilsinmi?')">{{ csrf() }}<button class="btn btn-sm text-danger"><i class="fa-solid fa-trash"></i></button></form></div>{% else %}<small class="text-body-secondary p-2">Suhbatlar yo'q</small>{% endfor %}</div>
+  {% if convs %}<form method="post" action="{{ url_for('ai.delete_all') }}" class="mt-2" onsubmit="return confirm('Barcha AI suhbatlaringiz o\'chirilsinmi?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger w-100">Barcha suhbatlarni o'chirish</button></form>{% endif %}
+  <small class="text-body-secondary d-block p-2">Suhbatlar maxfiy: faqat siz ko'rasiz. Telefon, email va hujjat raqamlari AI'ga yuborilmaydi.{% if retention_days %} Suhbatlar {{ retention_days }} kundan keyin avtomatik o'chiriladi.{% endif %}</small></div></div>
+<div class="col-lg-9"><div class="card mc-card chat-card"><div class="chat-head d-flex justify-content-between align-items-center"><span><i class="fa-solid fa-robot"></i> MedCare AI yordamchi
+    {% if ai_mode == 'claude' %}<span class="badge bg-success ms-2" title="Javoblar Claude modeli tomonidan yaratiladi">Claude AI</span>{% else %}<span class="badge bg-warning text-dark ms-2" title="API kaliti sozlanmagan: tayyor andozalar bilan javob beriladi">DEMO rejim</span>{% endif %}</span>
+  {% if current %}<form method="post" action="{{ url_for('ai.clear', cid=current.id) }}">{{ csrf() }}<button class="btn btn-sm btn-light">Xabarlarni tozalash</button></form>{% endif %}</div>
+  {% if ai_mode != 'claude' %}<div class="alert alert-warning small m-2 mb-0">DEMO rejim: bu haqiqiy sun'iy intellekt emas. Javoblar tayyor andozalar asosida beriladi va faqat qaysi mutaxassisga murojaat qilishni, qabul va dorixona haqida umumiy yo'l-yo'riq beradi.</div>{% endif %}
+  <div class="chat-body" id="chatBody" data-conv="{{ current.id if current else '' }}">
+    <div class="msg bot">Salom! Men MedCare yordamchisiman. Belgilaringizni yozing — qaysi shifokorga borishni aytaman. <small class="d-block mt-1">Men shifokor emasman, tashxis qo'ymayman. Xavfli holatda 103 ga qo'ng'iroq qiling.</small></div>
+    {% if current %}{% for m in current.messages %}<div class="msg {{ 'me' if m.role == 'user' else 'bot' }}">{{ m.content }}{% if m.role != 'user' %}<small class="d-block mt-1 text-body-secondary">{{ source_labels.get(m.source, 'AI yordamchi (eski suhbat — manba yozilmagan)') }}</small>{% endif %}</div>{% endfor %}{% endif %}</div>
+  <form class="chat-input" id="chatForm"><input class="form-control" id="chatText" maxlength="1000" placeholder="Xabaringizni yozing…" autocomplete="off" required><button class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button></form></div></div></div></div>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/ai_chat.js') }}"></script>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Aloqa — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Aloqa</h2><div class="row g-3"><div class="col-lg-5"><div class="card mc-card p-4 h-100"><p><i class="fa-solid fa-phone text-success"></i> +998 71 200-00-00</p><p><i class="fa-solid fa-envelope text-success"></i> info@medcare.uz</p><p><i class="fa-solid fa-location-dot text-danger"></i> Toshkent shahri</p><p class="mb-0"><i class="fa-solid fa-truck-medical text-danger"></i> Tez yordam: <b>103</b></p></div></div>
+<div class="col-lg-7"><form method="post" class="card mc-card p-4">{{ csrf() }}<div class="row g-2"><div class="col-md-6"><input class="form-control" name="name" placeholder="Ismingiz" required></div><div class="col-md-6"><input class="form-control" name="phone" placeholder="Telefon"></div>
+<div class="col-12"><textarea class="form-control" name="message" rows="4" maxlength="250" placeholder="Xabaringiz" required></textarea></div><div class="col-12"><button class="btn btn-primary">Yuborish</button></div></div></form></div></div></div>{% endblock %}

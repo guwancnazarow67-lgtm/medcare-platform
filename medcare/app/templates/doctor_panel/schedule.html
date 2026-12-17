@@ -1,0 +1,16 @@
+{% extends 'doctor_panel/base.html' %}{% from '_macros.html' import csrf with context %}{% block title %}Ish jadvalim{% endblock %}{% block heading %}Ish jadvalim{% endblock %}{% block content %}
+<h3 class="fw-bold mb-1">Ish vaqtlarini boshqarish</h3><p class="text-secondary mb-4">Bu jadval bemorlar qabulga yoziladigan bo'sh vaqtlarni shakllantirishda ishlatiladi. Bir kunga bir nechta oraliq qo'shish mumkin (masalan, 09:00–13:00 va 14:00–18:00), lekin ular ustma-ust tushmasligi kerak.</p>
+<div class="row g-4"><div class="col-lg-5">
+<div class="dp-card p-4 mb-4"><h5 class="fw-bold mb-3">Ish oralig'ini qo'shish</h5>
+<form method="post">{{ csrf() }}
+<label class="form-label">Hafta kunlari</label>
+<div class="mb-3 d-flex flex-wrap gap-2">{% for i in range(7) %}<div class="form-check form-check-inline m-0"><input class="form-check-input" type="checkbox" name="weekday" value="{{ i }}" id="wd{{ i }}" {{ 'checked' if i < 5 }}><label class="form-check-label" for="wd{{ i }}">{{ days[i][:3] }}</label></div>{% endfor %}</div>
+<label class="form-label">Boshlanish vaqti</label><input class="form-control mb-3" type="time" name="start" value="09:00" required>
+<label class="form-label">Tugash vaqti</label><input class="form-control mb-3" type="time" name="end" value="17:00" required>
+<button class="btn btn-primary w-100">Jadvalga qo'shish</button></form></div>
+<div class="dp-card p-4"><h5 class="fw-bold mb-3">Qabul davomiyligi</h5>
+<form method="post" action="{{ url_for('doctor_panel.schedule_slot') }}" class="d-flex gap-2">{{ csrf() }}
+<select name="slot_minutes" class="form-select">{% for m in slot_options %}<option value="{{ m }}" {{ 'selected' if m == step }}>{{ m }} daqiqa</option>{% endfor %}</select><button class="btn btn-outline-primary">Saqlash</button></form>
+<div class="small text-secondary mt-2">Mavjud qabullar o'z davomiyligini saqlab qoladi; o'zgarish faqat yangi qabullarga ta'sir qiladi.</div></div>
+</div>
+<div class="col-lg-7"><div class="dp-card p-3 p-md-4"><h5 class="fw-bold mb-3">Mening haftalik jadvalim</h5><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Kun</th><th>Ish vaqti</th><th></th></tr></thead><tbody>{% for s in schedules %}<tr><td class="fw-semibold">{{ days[s.weekday] }}</td><td>{{ s.start_time.strftime('%H:%M') }} – {{ s.end_time.strftime('%H:%M') }}</td><td><form method="post" action="{{ url_for('doctor_panel.schedule_delete',schedule_id=s.id) }}" onsubmit="return confirm('Ushbu ish oralig‘ini o‘chirasizmi?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa fa-trash"></i></button></form></td></tr>{% else %}<tr><td colspan="3" class="text-center text-secondary py-4">Ish jadvali hali kiritilmagan.</td></tr>{% endfor %}</tbody></table></div></div></div></div>{% endblock %}

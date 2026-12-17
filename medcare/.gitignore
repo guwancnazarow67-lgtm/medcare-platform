@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+instance/*.db
+instance/.dev_secret_key
+instance/logs/
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+.idea/
+.pytest_cache/

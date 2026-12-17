@@ -1,0 +1,6 @@
+{% extends 'admin/base.html' %}
+{% block title %}Profil{% endblock %}{% block heading %}Foydalanuvchi profili{% endblock %}
+{% block content %}<div class="card shadow-sm border-0 p-3 mb-3"><h5>{{ u.full_name }} <span class="badge bg-{{ 'danger' if u.is_blocked else 'success' }}">{{ 'Bloklangan' if u.is_blocked else 'Faol' }}</span></h5>
+<div>Login: <code>{{ u.login }}</code> · Telefon: {{ u.phone }} · Rol: {{ u.role }} · Ro'yxatdan o'tgan: {{ u.created_at.strftime('%d.%m.%Y') }}</div></div>
+<div class="card shadow-sm border-0 p-3"><h6>Qabullar</h6>{% for a in appts %}<div class="border-bottom py-1">{{ a.date.strftime('%d.%m.%Y') }} {{ a.time.strftime('%H:%M') }} — {{ a.doctor.full_name }} <span class="badge bg-{{ a.status_color }}">{{ a.status_label }}</span></div>{% else %}<span class="text-body-secondary">Qabullar yo'q</span>{% endfor %}</div>
+<a class="btn btn-link" href="{{ url_for('admin.users') }}">← Ro'yxatga qaytish</a>{% endblock %}

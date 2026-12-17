@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from '_macros.html' import doctor_card with context %}
+{% block title %}Qidiruv: {{ q }} — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Qidiruv natijalari: “{{ q }}”</h2>
+{% if not (docs or clin or meds) %}<div class="alert alert-warning">Hech narsa topilmadi.</div>{% endif %}
+{% if docs %}<h5>Shifokorlar</h5><div class="row g-3 mb-4">{% for d in docs %}<div class="col-sm-6 col-lg-3">{{ doctor_card(d) }}</div>{% endfor %}</div>{% endif %}
+{% if clin %}<h5>Klinikalar</h5><div class="list-group mb-4">{% for c in clin %}<a class="list-group-item" href="{{ url_for('doctors.index', clinic=c.id) }}"><b>{{ c.name }}</b> — {{ c.address }}</a>{% endfor %}</div>{% endif %}
+{% if meds %}<h5>Dorilar</h5><div class="list-group">{% for m in meds %}<a class="list-group-item d-flex justify-content-between" href="{{ url_for('pharmacy.detail', med_id=m.id) }}"><span>{{ m.name }}</span><b>{{ m.price|money }}</b></a>{% endfor %}</div>{% endif %}</div>{% endblock %}

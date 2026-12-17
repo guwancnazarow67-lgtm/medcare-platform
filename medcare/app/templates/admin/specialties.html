@@ -1,0 +1,9 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Mutaxassisliklar{% endblock %}{% block heading %}Mutaxassisliklarni boshqarish{% endblock %}
+{% block content %}<div class="card shadow-sm border-0 p-3 mb-3"><h6>Mutaxassislik qo'shish</h6>
+<form method="post" action="{{ url_for('admin.specialty_save') }}" class="row g-2">{{ csrf() }}<div class="col-md-5"><input class="form-control" name="name" placeholder="Nomi (masalan, Urolog)" maxlength="60" required></div>
+<div class="col-md-5"><input class="form-control" name="icon" placeholder="Ikonka (Font Awesome): fa-stethoscope" maxlength="40"></div><div class="col-md-2"><button class="btn btn-primary w-100">Qo'shish</button></div></form></div>
+<div class="card shadow-sm border-0 p-2"><table class="table align-middle mb-0"><thead><tr><th>Nomi</th><th>Ikonka</th><th>Shifokorlar</th><th></th></tr></thead><tbody>
+{% for s in items %}<tr><td>{{ s.name }}</td><td><i class="fa-solid {{ s.icon }}"></i> <code>{{ s.icon }}</code></td><td>{{ counts.get(s.id, 0) }}</td>
+<td><form method="post" action="{{ url_for('admin.specialty_delete', sid=s.id) }}" data-confirm="Mutaxassislik o'chirilsinmi?">{{ csrf() }}<button class="btn btn-sm btn-outline-danger" {{ 'disabled' if counts.get(s.id, 0) }}><i class="fa-solid fa-trash"></i></button></form></td></tr>
+{% else %}<tr><td colspan="4" class="text-center text-body-secondary">Mutaxassisliklar yo'q</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

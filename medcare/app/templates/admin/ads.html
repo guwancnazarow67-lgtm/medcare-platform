@@ -1,0 +1,10 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Reklamalar{% endblock %}{% block heading %}Reklamalarni boshqarish{% endblock %}
+{% block content %}<div class="card shadow-sm border-0 p-3 mb-3"><h6>Reklama qo'shish</h6><form method="post" action="{{ url_for('admin.ad_save') }}" enctype="multipart/form-data">{{ csrf() }}<div class="row g-2">
+<div class="col-md-4"><input class="form-control" name="title" placeholder="Sarlavha" required></div><div class="col-md-5"><input class="form-control" name="text" placeholder="Matn"></div><div class="col-md-3"><input class="form-control" name="link" placeholder="Havola (/doctors yoki https://…)"></div>
+<div class="col-md-3"><label class="small">Boshlanish</label><input class="form-control" type="date" name="start_date"></div><div class="col-md-3"><label class="small">Tugash</label><input class="form-control" type="date" name="end_date"></div>
+<div class="col-md-4"><label class="small">Rasm</label><input class="form-control" type="file" name="image" accept="image/*"></div><div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Qo'shish</button></div></div></form></div>
+<div class="card shadow-sm border-0 p-2"><table class="table align-middle mb-0"><thead><tr><th>Sarlavha</th><th>Matn</th><th>Muddat</th><th>Holat</th><th></th></tr></thead><tbody>
+{% for a in ads %}<tr><td>{{ a.title }}</td><td>{{ a.text }}</td><td>{{ a.start_date or '—' }} → {{ a.end_date or '—' }}</td>
+<td><form method="post" action="{{ url_for('admin.ad_toggle', aid=a.id) }}">{{ csrf() }}<button class="btn btn-sm btn-{{ 'success' if a.is_active else 'secondary' }}">{{ 'Faol' if a.is_active else 'Nofaol' }}</button></form></td>
+<td><form method="post" action="{{ url_for('admin.ad_delete', aid=a.id) }}" data-confirm="Reklama o'chirilsinmi?">{{ csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% else %}<tr><td colspan="5" class="text-center text-body-secondary">Reklamalar yo'q</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Biz haqimizda — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Biz haqimizda</h2><div class="card mc-card p-4"><p class="lead">MedCare — shifokor qabuliga onlayn yozilish, klinikalarni topish, dorixona xizmatlari va AI yordamchini birlashtirgan tibbiy platforma.</p>
+<p>Bizning maqsadimiz — navbatda turmasdan malakali shifokorga qulay vaqtda yozilish imkonini berish. Platformada hozir <b>{{ stats.doctors }}</b> ta shifokor, <b>{{ stats.clinics }}</b> ta klinika va <b>{{ stats.users }}</b> ta foydalanuvchi mavjud.</p>
+<div class="row g-3 mt-1">{% for i, t, d in [('fa-calendar-check','Qulay qabul','Bo\'sh vaqtlarni ko\'ring va bir necha bosishda yoziling.'),('fa-shield-heart','Xavfsizlik','Parollar shifrlangan, ma\'lumotlar himoyalangan.'),('fa-robot','AI yordamchi','Mutaxassisni tanlashda tezkor yordam (tashxis qo\'ymaydi).')] %}
+<div class="col-md-4"><div class="spec-card"><i class="fa-solid {{ i }}"></i><span>{{ t }}</span><small>{{ d }}</small></div></div>{% endfor %}</div></div></div>{% endblock %}

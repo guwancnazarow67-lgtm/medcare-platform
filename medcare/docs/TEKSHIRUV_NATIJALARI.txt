@@ -1,0 +1,91 @@
+MedCare — tekshiruv natijalari (sandbox: tarmoq o'chiq; Flask-SQLAlchemy/Flask-Login/Flask-WTF/pytest o'rnatilmagan)
+Sana: 2026-12-01 | Python 3.12.3 | sqlite3 3.45.1
+
+=== 1) UNIT TESTLAR (python -m unittest discover -s tests/unit -t . -v) ===
+test_containment_and_equality (tests.unit.test_intervals.OverlapTests.test_containment_and_equality) ... ok
+test_far_apart (tests.unit.test_intervals.OverlapTests.test_far_apart) ... ok
+test_partial_overlap_is_detected (tests.unit.test_intervals.OverlapTests.test_partial_overlap_is_detected) ... ok
+test_touching_intervals_do_not_overlap (tests.unit.test_intervals.OverlapTests.test_touching_intervals_do_not_overlap) ... ok
+test_bad_step_does_not_loop_forever (tests.unit.test_intervals.SlotTests.test_bad_step_does_not_loop_forever) ... ok
+test_basic_grid (tests.unit.test_intervals.SlotTests.test_basic_grid) ... ok
+test_busy_removes_overlapping_slots (tests.unit.test_intervals.SlotTests.test_busy_removes_overlapping_slots) ... ok
+test_clamp_step (tests.unit.test_intervals.SlotTests.test_clamp_step) ... ok
+test_last_slot_must_fit_before_end (tests.unit.test_intervals.SlotTests.test_last_slot_must_fit_before_end) ... ok
+test_multiple_windows (tests.unit.test_intervals.SlotTests.test_multiple_windows) ... ok
+test_off_grid_busy_blocks_both_neighbours (tests.unit.test_intervals.SlotTests.test_off_grid_busy_blocks_both_neighbours) ... ok
+test_past_slots_removed (tests.unit.test_intervals.SlotTests.test_past_slots_removed) ... ok
+test_adjacent_windows_ok (tests.unit.test_intervals.WindowTests.test_adjacent_windows_ok) ... ok
+test_fits_in_windows (tests.unit.test_intervals.WindowTests.test_fits_in_windows) ... ok
+test_interval_helper (tests.unit.test_intervals.WindowTests.test_interval_helper) ... ok
+test_overlapping_windows_found (tests.unit.test_intervals.WindowTests.test_overlapping_windows_found) ... ok
+test_dosage_detected (tests.unit.test_safety.DoseTests.test_dosage_detected) ... ok
+test_normal_text_not_flagged (tests.unit.test_safety.DoseTests.test_normal_text_not_flagged) ... ok
+test_medical_positive (tests.unit.test_safety.EmergencyTests.test_medical_positive) ... ok
+test_normal_messages_not_flagged (tests.unit.test_safety.EmergencyTests.test_normal_messages_not_flagged) ... ok
+test_normalize_apostrophes (tests.unit.test_safety.EmergencyTests.test_normalize_apostrophes) ... ok
+test_self_harm (tests.unit.test_safety.EmergencyTests.test_self_harm) ... ok
+test_invalid_entries_skipped (tests.unit.test_safety.HistoryTests.test_invalid_entries_skipped) ... ok
+test_never_starts_with_assistant (tests.unit.test_safety.HistoryTests.test_never_starts_with_assistant) ... ok
+test_pii_removed_from_user_only (tests.unit.test_safety.HistoryTests.test_pii_removed_from_user_only) ... ok
+test_nine_digit_local_phone (tests.unit.test_safety.PiiTests.test_nine_digit_local_phone) ... ok
+test_phone_email_card_passport (tests.unit.test_safety.PiiTests.test_phone_email_card_passport) ... ok
+test_plain_medical_text_untouched (tests.unit.test_safety.PiiTests.test_plain_medical_text_untouched) ... ok
+test_csv_injection (tests.unit.test_security_utils.CsvAndLikeTests.test_csv_injection) ... ok
+test_like_escape (tests.unit.test_security_utils.CsvAndLikeTests.test_like_escape) ... ok
+test_accepts_good (tests.unit.test_security_utils.PasswordTests.test_accepts_good) ... ok
+test_rejects_weak (tests.unit.test_security_utils.PasswordTests.test_rejects_weak) ... ok
+test_too_long (tests.unit.test_security_utils.PasswordTests.test_too_long) ... ok
+test_phone_pattern (tests.unit.test_security_utils.PhoneTests.test_phone_pattern) ... ok
+test_links (tests.unit.test_security_utils.RedirectTests.test_links) ... ok
+test_safe_paths (tests.unit.test_security_utils.RedirectTests.test_safe_paths) ... ok
+test_unsafe_targets (tests.unit.test_security_utils.RedirectTests.test_unsafe_targets) ... ok
+test_actor_permissions (tests.unit.test_status_rules.AppointmentRules.test_actor_permissions) ... ok
+test_invalid_transitions (tests.unit.test_status_rules.AppointmentRules.test_invalid_transitions) ... ok
+test_unknown_status (tests.unit.test_status_rules.AppointmentRules.test_unknown_status) ... ok
+test_valid_flow (tests.unit.test_status_rules.AppointmentRules.test_valid_flow) ... ok
+test_flow (tests.unit.test_status_rules.OrderRules.test_flow) ... ok
+test_terminal_states_are_final (tests.unit.test_status_rules.OrderRules.test_terminal_states_are_final) ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.005s
+
+OK
+
+=== 2) POYGA TAJRIBASI (python tools/poyga_tajribasi.py) ===
+=== QABUL: 6 ta oqim BIR XIL vaqtga (600 daq=10:00) yozilmoqchi ===
+qulf=False  bazadagi qabullar=6  natija=[('ok', 600), ('ok', 600), ('ok', 600), ('ok', 600), ('ok', 600), ('ok', 600)]
+qulf=True   bazadagi qabullar=1  natija=[('band', 600), ('band', 600), ('band', 600), ('band', 600), ('band', 600), ('ok', 600)]
+=== QABUL: ustma-ust tushuvchi vaqtlar 10:00, 10:15, 10:20, 10:25 (30 daqiqalik) ===
+qulf=False  bazadagi qabullar=4  (to'g'ri javob: 1)  natija=[('ok', 600), ('ok', 615), ('ok', 620), ('ok', 625)]
+qulf=True   bazadagi qabullar=1  (to'g'ri javob: 1)  natija=[('band', 600), ('band', 615), ('band', 620), ('ok', 625)]
+=== STOCK: 5 dona dori, 8 xaridor x 2 dona (faqat 2 ta xaridor ola oladi) ===
+atomik=False  qolgan stock=3  muvaffaqiyatli buyurtmalar=8  (to'g'ri: stock=1, ok=2)  ['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'ok']
+atomik=True   qolgan stock=1  muvaffaqiyatli buyurtmalar=2  (to'g'ri: stock=1, ok=2)  ['ok', 'ok', 'yetmadi', 'yetmadi', 'yetmadi', 'yetmadi', 'yetmadi', 'yetmadi']
+
+=== 3) DB YANGILASH SQL TAJRIBASI (python tools/db_upgrade_sql_tajribasi.py) ===
+backfill: 3 [(1, 1, 45), (2, 1, 45), (3, 2, 30)]
+takrorlar: 3 | qolgan: [(2, 1, 1, 'yangi'), (3, 2, 1, 'boshqa'), (6, 1, 2, 'x3')]
+zaxira  : [(1, 1, 1, 'eski'), (4, 1, 2, 'x'), (5, 1, 2, 'x2')]
+2-marta takror: 0
+indekslar yaratildi
+  bir xil faol vaqt: RAD ETILDI (UNIQUE constraint failed: appointments.doctor_id, appointments.date, appointments.time)
+  bekor qilingan o'rniga yangi (ruxsat): ruxsat etildi
+  takroriy sharh: RAD ETILDI (UNIQUE constraint failed: reviews.user_id, reviews.doctor_id)
+takrorli ma'lumotda indeks yaratilmadi (kutilgan): UNIQUE constraint failed: appointments.doctor_id, appointments.date, appointments.time
+
+=== 4) STATIK TEKSHIRUV: aniqlanmagan nomlar ===
+Aniqlanmagan nomlar: 0
+Aniqlanmagan nomlar: 0
+
+=== 5) PAKET ICHIDAGI IMPORT NOMLARI ===
+Tekshirilgan import nomlari: 224, xatolar: 0
+
+=== 6) compileall ===
+compileall OK
+
+=== 7) JINJA SINTAKSISI (barcha template'lar) ===
+39 ta template, xatolar: 0
+
+=== 8) PYTEST INTEGRATSIYA TESTLARI ===
+ISHGA TUSHIRILMADI: bu muhitda flask_sqlalchemy, flask_login, flask_wtf, flask_limiter, pytest yo'q va tarmoq o'chiq.
+Test funksiyalari soni: 119

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% from '_macros.html' import pager, csrf with context %}
+{% block title %}Dorixona — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Dorixona</h2>
+<div class="alert alert-warning small"><i class="fa-solid fa-triangle-exclamation"></i> Retseptli dorilar faqat shifokor retsepti bilan beriladi. Dorini o'zboshimchalik bilan qabul qilmang.</div>
+<form class="card mc-card p-3 mb-4"><div class="row g-2"><div class="col-md-4"><input class="form-control" name="q" placeholder="Dori nomi" value="{{ request.args.get('q','') }}"></div>
+<div class="col-md-3"><select class="form-select" name="category"><option value="">Kategoriya</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if request.args.get('category')==c.id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><select class="form-select" name="pharmacy"><option value="">Dorixona</option>{% for p in pharmacies %}<option value="{{ p.id }}" {{ 'selected' if request.args.get('pharmacy')==p.id|string }}>{{ p.name }}</option>{% endfor %}</select></div>
+<div class="col-md-2 d-grid"><button class="btn btn-primary">Qidirish</button></div></div></form>
+<div class="row g-3">{% for m in pag.items %}<div class="col-sm-6 col-lg-4"><div class="card mc-card h-100 p-3">
+  <div class="med-img">{% if m.image %}<img src="{{ url_for('static', filename='uploads/' ~ m.image) }}" alt="{{ m.name }}">{% else %}<i class="fa-solid fa-capsules"></i>{% endif %}</div>
+  <h5 class="mt-2"><a class="text-decoration-none" href="{{ url_for('pharmacy.detail', med_id=m.id) }}">{{ m.name }}</a></h5>
+  <div class="small text-body-secondary">{{ m.category.name if m.category }} · {{ m.pharmacy.name if m.pharmacy }}</div>
+  <div class="small"><i class="fa-solid fa-location-dot"></i> {{ m.pharmacy.address if m.pharmacy }}<br><i class="fa-solid fa-phone"></i> {{ m.pharmacy.phone if m.pharmacy }} · {{ m.pharmacy.work_hours if m.pharmacy }}</div>
+  <div class="d-flex justify-content-between align-items-center mt-auto pt-2"><b class="text-success fs-5">{{ m.price|money }}</b>
+  {% if m.requires_prescription %}<span class="badge bg-danger">Retsept bilan</span>
+  {% elif m.stock < 1 %}<span class="badge bg-secondary">Tugagan</span>
+  {% else %}<form method="post" action="{{ url_for('pharmacy.cart_add', med_id=m.id) }}">{{ csrf() }}<button class="btn btn-sm btn-success"><i class="fa-solid fa-cart-plus"></i> Savatchaga</button></form>{% endif %}</div></div></div>
+{% else %}<div class="col-12"><div class="alert alert-warning">Dori topilmadi.</div></div>{% endfor %}</div>{{ pager(pag) }}</div>{% endblock %}

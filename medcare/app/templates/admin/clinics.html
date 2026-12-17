@@ -1,0 +1,12 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Klinikalar{% endblock %}{% block heading %}Klinikalarni boshqarish{% endblock %}
+{% block content %}<div class="card shadow-sm border-0 p-3 mb-3"><h6>{{ 'Klinikani tahrirlash' if edit else 'Klinika qo\'shish' }}</h6>
+<form method="post" action="{{ url_for('admin.clinic_save') }}" enctype="multipart/form-data">{{ csrf() }}{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}<div class="row g-2">
+<div class="col-md-4"><input class="form-control" name="name" placeholder="Klinika nomi" value="{{ edit.name if edit }}" required></div><div class="col-md-3"><input class="form-control" name="phone" placeholder="Telefon" value="{{ edit.phone if edit }}"></div>
+<div class="col-md-5"><input class="form-control" name="address" placeholder="Manzil" value="{{ edit.address if edit }}"></div>
+<div class="col-md-2"><input class="form-control" name="lat" placeholder="Kenglik (lat)" value="{{ edit.lat if edit and edit.lat }}"></div><div class="col-md-2"><input class="form-control" name="lng" placeholder="Uzunlik (lng)" value="{{ edit.lng if edit and edit.lng }}"></div>
+<div class="col-md-3"><input class="form-control" name="work_hours" placeholder="Ish vaqti" value="{{ edit.work_hours if edit }}"></div><div class="col-md-5"><input class="form-control" type="file" name="image" accept="image/*"></div>
+<div class="col-12"><textarea class="form-control" name="description" rows="2" placeholder="Tavsif">{{ edit.description if edit }}</textarea></div><div class="col-12"><button class="btn btn-primary">Saqlash</button></div></div></form></div>
+<div class="card shadow-sm border-0 p-2"><table class="table align-middle mb-0"><thead><tr><th>Nomi</th><th>Telefon</th><th>Manzil</th><th>Koordinata</th><th>Shifokorlar</th><th></th></tr></thead><tbody>
+{% for c in clinics %}<tr><td>{{ c.name }}</td><td>{{ c.phone }}</td><td>{{ c.address }}</td><td>{{ c.lat }}, {{ c.lng }}</td><td>{{ c.doctors|length }}</td><td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.clinics', edit=c.id) }}"><i class="fa-solid fa-pen"></i></a>
+<form class="d-inline" method="post" action="{{ url_for('admin.clinic_delete', cid=c.id) }}" data-confirm="Klinika o'chirilsinmi?">{{ csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% endfor %}</tbody></table></div>{% endblock %}

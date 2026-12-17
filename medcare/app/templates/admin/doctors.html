@@ -1,0 +1,23 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import csrf, avatar with context %}
+{% block title %}Shifokorlar{% endblock %}{% block heading %}Shifokorlarni boshqarish{% endblock %}
+{% block content %}<div class="card shadow-sm border-0 p-3 mb-3"><h6>{{ 'Shifokorni tahrirlash' if edit else 'Yangi shifokor qo\'shish' }}</h6>
+<form method="post" action="{{ url_for('admin.doctor_save') }}" enctype="multipart/form-data">{{ csrf() }}{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}<input type="hidden" name="orig_start" value="{{ start }}"><input type="hidden" name="orig_end" value="{{ end }}">
+<div class="row g-2"><div class="col-md-3"><input class="form-control" name="first_name" placeholder="Ism" value="{{ edit.first_name if edit }}" required></div>
+<div class="col-md-3"><input class="form-control" name="last_name" placeholder="Familiya" value="{{ edit.last_name if edit }}" required></div>
+<div class="col-md-3"><select class="form-select" name="specialty_id">{% for s in specialties %}<option value="{{ s.id }}" {{ 'selected' if edit and edit.specialty_id == s.id }}>{{ s.name }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><select class="form-select" name="clinic_id"><option value="">Klinika yo'q</option>{% for c in clinics %}<option value="{{ c.id }}" {{ 'selected' if edit and edit.clinic_id == c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><input class="form-control" type="number" min="0" name="experience" placeholder="Tajriba (yil)" value="{{ edit.experience_years if edit }}"></div>
+<div class="col-md-2"><input class="form-control" type="number" min="0" name="price" placeholder="Qabul narxi" value="{{ edit.price if edit }}"></div>
+<div class="col-md-2"><input class="form-control" type="time" name="start" value="{{ start }}"></div><div class="col-md-2"><input class="form-control" type="time" name="end" value="{{ end }}"></div>
+<div class="col-md-4"><input class="form-control" type="file" name="photo" accept="image/*"></div>
+<div class="col-12">{% for i, n in [(0,'Du'),(1,'Se'),(2,'Cho'),(3,'Pa'),(4,'Ju'),(5,'Sh'),(6,'Ya')] %}<label class="me-3"><input type="checkbox" name="days" value="{{ i }}" {{ 'checked' if i in weekdays }}> {{ n }}</label>{% endfor %}
+<label class="ms-3"><input type="checkbox" name="is_active" {{ 'checked' if not edit or edit.is_active }}> Faol</label></div>
+<div class="col-12"><textarea class="form-control" name="bio" rows="2" placeholder="Qisqacha ma'lumot">{{ edit.bio if edit }}</textarea></div>
+<div class="col-12"><button class="btn btn-primary">Saqlash</button>{% if edit %} <a class="btn btn-light" href="{{ url_for('admin.doctors') }}">Bekor qilish</a>{% endif %}</div></div></form></div>
+<div class="card shadow-sm border-0 p-2"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th></th><th>Shifokor</th><th>Mutaxassislik</th><th>Klinika</th><th>Narx</th><th>Login</th><th>Holat</th><th></th></tr></thead><tbody>
+{% for d in doctors %}<tr><td>{{ avatar(d, 40) }}</td><td>{{ d.full_name }}</td><td>{{ d.specialty.name if d.specialty }}</td><td>{{ d.clinic.name if d.clinic }}</td><td>{{ d.price|money }}</td>
+<td>{% if d.user %}<code>{{ d.user.login }}</code>{% else %}<form method="post" action="{{ url_for('admin.doctor_account', doctor_id=d.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-secondary">Kabinet yaratish</button></form>{% endif %}</td>
+<td><form method="post" action="{{ url_for('admin.doctor_toggle', doctor_id=d.id) }}">{{ csrf() }}<button class="btn btn-sm btn-{{ 'success' if d.is_active else 'secondary' }}">{{ 'Faol' if d.is_active else 'Nofaol' }}</button></form></td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.doctors', edit=d.id) }}"><i class="fa-solid fa-pen"></i></a>
+<form class="d-inline" method="post" action="{{ url_for('admin.doctor_delete', doctor_id=d.id) }}" data-confirm="Shifokor o'chirilsinmi? (Qabullari bor shifokorni o'chirib bo'lmaydi — uni Nofaol qiling.)">{{ csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td></tr>
+{% else %}<tr><td colspan="8" class="text-center text-body-secondary">Shifokorlar yo'q</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

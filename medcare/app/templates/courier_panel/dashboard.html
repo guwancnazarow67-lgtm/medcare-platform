@@ -1,0 +1,125 @@
+{% extends 'courier_panel/base.html' %}
+{% from '_macros.html' import csrf with context %}
+{% block title %}Kuryer paneli{% endblock %}
+{% block heading %}Kuryer kabineti{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h3 class="fw-bold mb-1">Xush kelibsiz, {{ c.user.full_name if c.user else 'Kuryer' }}!</h3>
+    <div class="text-secondary">
+      Biriktirilgan dorixona: <b>{{ c.pharmacy.name if c.pharmacy else 'Umumiy (barcha dorixonalar)' }}</b>
+      {% if c.vehicle %} | Transport: <b>{{ c.vehicle }}</b>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="cp-card cp-stat h-100">
+      <div class="ico mb-3"><i class="fa-solid fa-box"></i></div>
+      <div class="num">{{ stats.active }}</div>
+      <div class="small text-secondary">Faol buyurtmalar</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cp-card cp-stat h-100">
+      <div class="ico mb-3"><i class="fa-solid fa-truck-fast"></i></div>
+      <div class="num">{{ stats.delivering }}</div>
+      <div class="small text-secondary">Yo'lda (yetkazilmoqda)</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cp-card cp-stat h-100">
+      <div class="ico mb-3"><i class="fa-solid fa-circle-check"></i></div>
+      <div class="num">{{ stats.delivered }}</div>
+      <div class="small text-secondary">Yetkazib berilgan</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="cp-card cp-stat h-100">
+      <div class="ico mb-3"><i class="fa-solid fa-wallet"></i></div>
+      <div class="num">{{ stats.delivery_earned|money }}</div>
+      <div class="small text-secondary">Yetkazish tushumi</div>
+    </div>
+  </div>
+</div>
+
+<div class="cp-card p-3 p-md-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">{{ 'Buyurtmalar tarixi' if tab == 'history' else 'Menga biriktirilgan buyurtmalar' }}</h5>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Dorixona (olish manzili)</th>
+          <th>Mijoz va yetkazish manzili</th>
+          <th>Dorilar</th>
+          <th>Dorilar summasi</th>
+          <th>Yo'l puli</th>
+          <th>Jami</th>
+          <th>Holat</th>
+          <th>Amal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><b>#{{ o.id }}</b></td>
+          <td>
+            <div class="fw-semibold">{{ o.pharmacy.name if o.pharmacy else 'Dorixona' }}</div>
+            <div class="small text-secondary">{{ o.pharmacy.address if o.pharmacy and o.pharmacy.address else '—' }}</div>
+          </td>
+          <td>
+            <div class="fw-semibold">{{ o.user.full_name if o.user else 'Bemor' }}</div>
+            <div class="small">{{ o.phone or '—' }}</div>
+            <div class="small text-secondary">{{ o.delivery_address or '—' }}</div>
+          </td>
+          <td>
+            {% for it in o.items %}
+              <div class="small">{{ it.medicine.name if it.medicine else 'Dori' }} × {{ it.quantity }}</div>
+            {% endfor %}
+          </td>
+          <td class="text-nowrap">{{ o.total|money }}</td>
+          <td class="text-nowrap text-success fw-semibold">{{ o.delivery_fee|money }}</td>
+          <td class="text-nowrap fw-bold">{{ o.grand_total|money }}</td>
+          <td><span class="badge text-bg-{{ o.status_color }}">{{ o.status_label }}</span></td>
+          <td class="text-nowrap">
+            {% if o.status == 'courier_assigned' %}
+              <form method="post" action="{{ url_for('courier_panel.order_status', order_id=o.id) }}" class="d-inline">
+                {{ csrf() }}
+                <input type="hidden" name="status" value="delivering">
+                <button class="btn btn-sm btn-warning">Olib chiqdim (Yetkazilmoqda)</button>
+              </form>
+            {% elif o.status == 'delivering' %}
+              <form method="post" action="{{ url_for('courier_panel.order_status', order_id=o.id) }}" class="d-inline">
+                {{ csrf() }}
+                <input type="hidden" name="status" value="delivered">
+                <button class="btn btn-sm btn-success">Topshirdim (Yetkazib berildi)</button>
+              </form>
+            {% else %}
+              <span class="text-secondary small">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-secondary py-4">Hozircha buyurtmalar yo'q.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pag and pag.pages > 1 %}
+  <nav class="mt-3">
+    <ul class="pagination pagination-sm mb-0">
+      {% for p in range(1, pag.pages + 1) %}
+        <li class="page-item {{ 'active' if p == pag.page }}">
+          <a class="page-link" href="{{ page_url(p) }}">{{ p }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

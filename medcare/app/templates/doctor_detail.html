@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% from '_macros.html' import avatar, stars, csrf with context %}
+{% block title %}{{ d.full_name }} — {{ d.specialty.name if d.specialty }} | MedCare{% endblock %}
+{% block desc %}{{ d.full_name }} — {{ d.specialty.name if d.specialty }}. Tajriba: {{ d.experience_years }} yil. Onlayn qabulga yoziling.{% endblock %}
+{% block content %}<div class="container py-4"><div class="row g-4">
+<div class="col-lg-4"><div class="card mc-card p-4 text-center"><div class="mx-auto mb-3">{{ avatar(d, 140) }}</div><h3>{{ d.full_name }}</h3>
+  <span class="badge bg-primary-subtle text-primary-emphasis mb-2">{{ d.specialty.name if d.specialty }}</span><div>{{ stars(d.rating) }} <small>({{ d.reviews|length }} sharh)</small></div>
+  <div class="fs-4 fw-bold text-success my-2">{{ d.price|money }}</div>
+  {% if current_user.is_authenticated and current_user.role != 'user' %}
+  <button class="btn btn-secondary btn-lg" disabled title="Qabulga faqat bemor hisobi bilan yozilish mumkin"><i class="fa-solid fa-calendar-plus"></i> Qabulga yozilish</button>
+  <div class="small text-body-secondary mt-1">Qabulga yozilish uchun bemor hisobi bilan kiring (siz {{ 'admin' if current_user.role == 'admin' else 'shifokor' }} sifatida kirgansiz).</div>
+  {% else %}
+  <a class="btn btn-primary btn-lg" href="{{ url_for('appointments.index', doctor=d.id) }}"><i class="fa-solid fa-calendar-plus"></i> Qabulga yozilish</a>
+  {% endif %}
+  <form method="post" action="{{ url_for('doctors.favorite', doctor_id=d.id) }}" class="mt-2">{{ csrf() }}<button class="btn btn-outline-danger w-100"><i class="fa-{{ 'solid' if is_fav else 'regular' }} fa-heart"></i> {{ 'Sevimlilardan olib tashlash' if is_fav else 'Sevimlilarga qo\'shish' }}</button></form></div></div>
+<div class="col-lg-8"><div class="card mc-card p-4 mb-3"><h5>Shifokor haqida</h5><p>{{ d.bio or 'Ma\'lumot kiritilmagan.' }}</p>
+  <ul class="list-unstyled mb-0"><li><i class="fa-solid fa-briefcase-medical text-success"></i> Tajriba: <b>{{ d.experience_years }} yil</b></li>
+  <li><i class="fa-solid fa-hospital text-success"></i> Klinika: <b>{{ d.clinic.name if d.clinic else '—' }}</b> {% if d.clinic %}<small>({{ d.clinic.address }})</small>{% endif %}</li>
+  <li><i class="fa-solid fa-calendar-week text-success"></i> Ish kunlari: {{ days|join(', ') or '—' }}</li><li><i class="fa-solid fa-clock text-success"></i> Ish vaqti: {{ d.work_hours }}</li></ul></div>
+<div class="card mc-card p-4"><h5>Sharhlar</h5>
+  {% if current_user.is_authenticated and can_review %}<form method="post" action="{{ url_for('doctors.review', doctor_id=d.id) }}" class="mb-3">{{ csrf() }}<div class="row g-2">
+    <div class="col-md-3"><select class="form-select" name="rating" required><option value="">Baho</option>{% for i in range(5,0,-1) %}<option value="{{ i }}" {{ 'selected' if my_review and my_review.rating==i }}>{{ i }} ★</option>{% endfor %}</select></div>
+    <div class="col-md-7"><input class="form-control" name="text" maxlength="600" placeholder="Fikringiz" value="{{ my_review.text if my_review else '' }}"></div><div class="col-md-2 d-grid"><button class="btn btn-success">Yuborish</button></div></div></form>
+  {% elif current_user.is_authenticated %}<p class="small text-body-secondary">{{ review_hint }}</p>
+  {% else %}<p class="small"><a href="{{ url_for('auth.login', next=request.path) }}">Kiring</a> va fikr qoldiring.</p>{% endif %}
+  {% for r in reviews %}<div class="border-top py-2"><b>{{ r.user.first_name }}</b> {{ stars(r.rating) }} <small class="text-body-secondary">{{ r.created_at.strftime('%d.%m.%Y') }}</small><div>{{ r.text }}</div></div>{% else %}<p class="text-body-secondary mb-0">Hozircha sharhlar yo'q.</p>{% endfor %}</div></div>
+</div></div>{% endblock %}

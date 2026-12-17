@@ -1,0 +1,6 @@
+{% extends 'admin/base.html' %}
+{% block title %}Audit jurnali{% endblock %}{% block heading %}Audit jurnali{% endblock %}
+{% block content %}<p class="text-body-secondary small">Admin va muhim amallar (oxirgi 200 ta). Parollar va maxfiy ma'lumotlar bu yerda saqlanmaydi.</p>
+<div class="card shadow-sm border-0 p-2"><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Vaqt (UTC)</th><th>Kim</th><th>Amal</th><th>Obyekt</th><th>Tafsilot</th><th>IP</th></tr></thead><tbody>
+{% for a in items %}<tr><td class="text-nowrap">{{ a.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td><td>{{ a.actor_login or '—' }}</td><td><code>{{ a.action }}</code></td><td>{{ a.target }}</td><td class="text-wrap">{{ a.detail }}</td><td>{{ a.ip }}</td></tr>
+{% else %}<tr><td colspan="6" class="text-center text-body-secondary py-4">Yozuvlar yo'q</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

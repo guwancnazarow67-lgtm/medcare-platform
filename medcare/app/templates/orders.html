@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Buyurtmalar tarixi — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Buyurtmalar tarixi</h2>
+{% for o in orders %}<div class="card mc-card p-3 mb-2"><div class="d-flex justify-content-between"><b>Buyurtma №{{ o.id }}</b><span class="badge bg-{{ 'secondary' if o.status == 'cancelled' else 'info' }}">{{ statuses.get(o.status, o.status) }}</span></div>
+<div class="small text-body-secondary">{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</div><ul class="mb-1">{% for i in o.items %}<li>{{ i.medicine.name if i.medicine else 'O\'chirilgan dori' }} × {{ i.quantity }} — {{ (i.price * i.quantity)|money }}</li>{% endfor %}</ul><b>Jami: {{ o.total|money }}</b>
+  {% if o.status == 'new' %}<form method="post" action="{{ url_for('pharmacy.order_cancel', order_id=o.id) }}" class="mt-2" onsubmit="return confirm('Buyurtma bekor qilinsinmi?')">{{ csrf() }}<button class="btn btn-sm btn-outline-danger">Buyurtmani bekor qilish</button></form>{% endif %}</div>
+{% else %}<div class="alert alert-light border">Buyurtmalar yo'q.</div>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% from '_macros.html' import field %}
+{% block title %}Kirish — MedCare{% endblock %}
+{% block content %}<div class="container auth-box"><div class="card mc-card p-4"><h3 class="mb-3"><i class="fa-solid fa-right-to-bracket text-primary"></i> Kirish</h3>
+<form method="post" novalidate>{{ form.hidden_tag() }}{{ field(form.login, placeholder="user_10025") }}{{ field(form.password) }}
+<button class="btn btn-primary btn-lg w-100">Kirish</button></form>
+<p class="mt-3 mb-0 small">Hisobingiz yo'qmi? <a href="{{ url_for('auth.register') }}">Ro'yxatdan o'ting</a> · <a href="{{ url_for('admin.login') }}">Admin kirishi</a></p></div></div>{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}{{ m.name }} — MedCare Dorixona{% endblock %}
+{% block content %}<div class="container py-4"><div class="card mc-card p-4"><div class="row g-4"><div class="col-md-4"><div class="med-img lg">{% if m.image %}<img src="{{ url_for('static', filename='uploads/' ~ m.image) }}" alt="{{ m.name }}">{% else %}<i class="fa-solid fa-capsules"></i>{% endif %}</div></div>
+<div class="col-md-8"><h2>{{ m.name }}</h2><p class="text-body-secondary">{{ m.category.name if m.category }}</p><p>{{ m.description }}</p>
+<ul class="list-unstyled"><li><i class="fa-solid fa-store text-success"></i> {{ m.pharmacy.name if m.pharmacy }} — {{ m.pharmacy.address if m.pharmacy }}</li><li><i class="fa-solid fa-phone text-success"></i> {{ m.pharmacy.phone if m.pharmacy }}</li><li><i class="fa-solid fa-boxes-stacked text-success"></i> Mavjud: {{ m.stock }} dona</li></ul>
+<div class="fs-3 fw-bold text-success mb-3">{{ m.price|money }}</div>
+{% if m.requires_prescription %}<div class="alert alert-danger">Bu dori retsept bilan beriladi. Savatchaga qo'shib bo'lmaydi — shifokor retsepti bilan dorixonaga murojaat qiling.</div>
+{% elif m.stock > 0 %}<form method="post" action="{{ url_for('pharmacy.cart_add', med_id=m.id) }}">{{ csrf() }}<button class="btn btn-success btn-lg"><i class="fa-solid fa-cart-plus"></i> Savatchaga qo'shish</button></form>{% else %}<span class="badge bg-secondary fs-6">Omborda yo'q</span>{% endif %}
+<a class="btn btn-link" href="{{ url_for('pharmacy.index') }}">← Dorixonaga qaytish</a></div></div></div></div>{% endblock %}

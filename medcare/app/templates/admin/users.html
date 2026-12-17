@@ -1,0 +1,8 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import csrf, pager with context %}
+{% block title %}Foydalanuvchilar{% endblock %}{% block heading %}Foydalanuvchilar{% endblock %}
+{% block content %}<form class="row g-2 mb-3"><div class="col-md-5"><input class="form-control" name="q" placeholder="Ism, login yoki telefon" value="{{ request.args.get('q','') }}"></div><div class="col-auto"><button class="btn btn-primary">Qidirish</button></div></form>
+<div class="card shadow-sm border-0 p-2"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>ID</th><th>Login</th><th>Ism-familiya</th><th>Telefon</th><th>Rol</th><th>Sana</th><th>Holat</th><th></th></tr></thead><tbody>
+{% for u in pag.items %}<tr><td>{{ u.id }}</td><td><code>{{ u.login }}</code></td><td>{{ u.full_name }}</td><td>{{ u.phone }}</td><td>{{ u.role }}</td><td>{{ u.created_at.strftime('%d.%m.%Y') }}</td><td><span class="badge bg-{{ 'danger' if u.is_blocked else 'success' }}">{{ 'Bloklangan' if u.is_blocked else 'Faol' }}</span></td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.user_detail', user_id=u.id) }}">Profil</a>
+<form class="d-inline" method="post" action="{{ url_for('admin.user_toggle', user_id=u.id) }}">{{ csrf() }}<button class="btn btn-sm btn-outline-{{ 'success' if u.is_blocked else 'danger' }}">{{ 'Faollashtirish' if u.is_blocked else 'Bloklash' }}</button></form></td></tr>
+{% else %}<tr><td colspan="8" class="text-center text-body-secondary">Foydalanuvchi topilmadi</td></tr>{% endfor %}</tbody></table></div></div>{{ pager(pag) }}{% endblock %}

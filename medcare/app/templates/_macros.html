@@ -1,0 +1,40 @@
+{# Qayta ishlatiladigan Jinja makrolari #}
+{% macro avatar(d, size=72) %}
+  {% if d.photo %}<img src="{{ url_for('static', filename='uploads/' ~ d.photo) }}" class="rounded-circle object-fit-cover shadow-sm" width="{{ size }}" height="{{ size }}" alt="{{ d.full_name }}">
+  {% else %}<div class="avatar" style="width:{{ size }}px;height:{{ size }}px;font-size:{{ (size/3)|int }}px">{{ d.initials }}</div>{% endif %}
+{% endmacro %}
+
+{% macro stars(r) %}<span class="text-warning">{% for i in range(1,6) %}<i class="fa-{{ 'solid' if i <= r else 'regular' }} fa-star"></i>{% endfor %}</span>{% endmacro %}
+
+{% macro doctor_card(d) %}
+<div class="card h-100 mc-card text-center p-3">
+  <div class="mx-auto mb-2">{{ avatar(d, 96) }}</div>
+  <h5 class="mb-1"><a class="text-decoration-none stretched-link-off" href="{{ url_for('doctors.detail', doctor_id=d.id) }}">{{ d.full_name }}</a></h5>
+  <div><span class="badge bg-primary-subtle text-primary-emphasis">{{ d.specialty.name if d.specialty else 'Shifokor' }}</span></div>
+  <div class="my-2 small">{{ stars(d.rating) }} <span class="text-body-secondary">({{ d.reviews|length }})</span></div>
+  <ul class="list-unstyled small text-body-secondary mb-3 text-start">
+    <li><i class="fa-solid fa-briefcase-medical w-20 text-success"></i> Tajriba: {{ d.experience_years }} yil</li>
+    <li><i class="fa-solid fa-hospital text-success"></i> {{ d.clinic.name if d.clinic else '—' }}</li>
+    <li><i class="fa-solid fa-clock text-success"></i> {{ d.work_hours }}</li>
+    <li><i class="fa-solid fa-money-bill-wave text-success"></i> <b class="text-body">{{ d.price|money }}</b></li>
+  </ul>
+  <div class="d-grid gap-2 mt-auto">
+    <a href="{{ url_for('appointments.index', doctor=d.id) }}" class="btn btn-primary"><i class="fa-solid fa-calendar-plus"></i> Qabulga yozilish</a>
+    <a href="{{ url_for('doctors.detail', doctor_id=d.id) }}" class="btn btn-outline-primary btn-sm">Batafsil</a>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro pager(p) %}
+{% if p.pages > 1 %}<nav class="mt-4"><ul class="pagination justify-content-center flex-wrap">
+  {% for n in range(1, p.pages + 1) %}<li class="page-item {{ 'active' if n == p.page }}"><a class="page-link" href="{{ page_url(n) }}">{{ n }}</a></li>{% endfor %}
+</ul></nav>{% endif %}
+{% endmacro %}
+
+{% macro field(f) %}
+<div class="mb-3">{{ f.label(class="form-label fw-semibold") }}
+  {{ f(class="form-control form-control-lg" ~ (" is-invalid" if f.errors else ""), **kwargs) }}
+  {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}

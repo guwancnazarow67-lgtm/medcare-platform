@@ -1,0 +1,49 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Dorixona{% endblock %}{% block heading %}Dorixona boshqaruvi{% endblock %}
+{% block content %}<div class="card shadow-sm border-0 p-3 mb-3"><h6>{{ 'Dorini tahrirlash' if edit else 'Dori qo\'shish' }}</h6>
+<form method="post" action="{{ url_for('admin.medicine_save') }}" enctype="multipart/form-data">{{ csrf() }}{% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}<div class="row g-2">
+<div class="col-md-4"><input class="form-control" name="name" placeholder="Dori nomi" value="{{ edit.name if edit }}" required></div>
+<div class="col-md-3"><select class="form-select" name="category_id"><option value="">Kategoriya</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if edit and edit.category_id == c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><select class="form-select" name="pharmacy_id"><option value="">Dorixona</option>{% for p in pharmacies %}<option value="{{ p.id }}" {{ 'selected' if edit and edit.pharmacy_id == p.id }}>{{ p.name }}</option>{% endfor %}</select></div>
+<div class="col-md-1"><input class="form-control" type="number" min="0" name="price" placeholder="Narx" value="{{ edit.price if edit }}"></div><div class="col-md-1"><input class="form-control" type="number" min="0" name="stock" placeholder="Soni" value="{{ edit.stock if edit }}"></div>
+<div class="col-md-4"><input class="form-control" type="file" name="image" accept="image/*"></div><div class="col-md-5"><input class="form-control" name="description" placeholder="Tavsif" value="{{ edit.description if edit }}"></div>
+<div class="col-md-3"><label><input type="checkbox" name="rx" {{ 'checked' if edit and edit.requires_prescription }}> Retsept bilan beriladi</label></div><div class="col-12"><button class="btn btn-primary">Saqlash</button></div></div></form></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-8"><div class="card shadow-sm border-0 p-3"><h6>Dorixona qo'shish</h6><form method="post" action="{{ url_for('admin.pharmacy_save') }}" class="row g-2">{{ csrf() }}<div class="col-md-3"><input class="form-control" name="name" placeholder="Nomi" required></div><div class="col-md-3"><input class="form-control" name="address" placeholder="Manzil"></div><div class="col-md-3"><input class="form-control" name="phone" placeholder="Telefon"></div><div class="col-md-2"><input class="form-control" name="work_hours" placeholder="Ish vaqti"></div><div class="col-md-1"><button class="btn btn-success">+</button></div></form></div></div>
+  <div class="col-md-4"><div class="card shadow-sm border-0 p-3"><h6>Kategoriya qo'shish</h6><form method="post" action="{{ url_for('admin.category_save') }}" class="d-flex gap-2">{{ csrf() }}<input class="form-control" name="name" required><button class="btn btn-success">+</button></form></div></div>
+</div>
+
+<div class="card shadow-sm border-0 p-3 mb-3">
+  <h6>Yangi kuryer qo'shish</h6>
+  <form method="post" action="{{ url_for('admin.courier_save') }}" class="row g-2">
+    {{ csrf() }}
+    <div class="col-md-3"><input class="form-control" name="first_name" placeholder="Ism" required></div>
+    <div class="col-md-3"><input class="form-control" name="last_name" placeholder="Familiya" required></div>
+    <div class="col-md-3"><input class="form-control" name="phone" placeholder="Telefon (+998 ...)" required></div>
+    <div class="col-md-3"><input class="form-control" name="vehicle" placeholder="Transport (Moto, Avto)"></div>
+    <div class="col-md-9">
+      <select class="form-select" name="pharmacy_id">
+        <option value="">Umumiy (barcha dorixonalar)</option>
+        {% for p in pharmacies %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-grid"><button class="btn btn-primary">Kuryer yaratish</button></div>
+  </form>
+</div>
+
+<div class="card shadow-sm border-0 p-2 mb-3"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Dori</th><th>Kategoriya</th><th>Dorixona</th><th>Narx</th><th>Soni</th><th>Retsept</th><th></th></tr></thead><tbody>
+{% for m in medicines %}<tr><td>{{ m.name }}</td><td>{{ m.category.name if m.category }}</td><td>{{ m.pharmacy.name if m.pharmacy }}</td><td>{{ m.price|money }}</td><td><span class="badge bg-{{ 'danger' if m.stock < 10 else 'success' }}">{{ m.stock }}</span></td><td>{{ 'Ha' if m.requires_prescription else '—' }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.pharmacy', edit=m.id) }}"><i class="fa-solid fa-pen"></i></a><form class="d-inline" method="post" action="{{ url_for('admin.medicine_delete', mid=m.id) }}" data-confirm="Dori o'chirilsinmi?">{{ csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card shadow-sm border-0 p-2"><h6 class="p-2 mb-0">Buyurtmalar</h6><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>№</th><th>Foydalanuvchi</th><th>Telefon</th><th>Manzil</th><th>Dorixona</th><th>Dorilar</th><th>Jami</th><th>Sana</th><th>Holat</th></tr></thead><tbody>
+{% for o in orders %}<tr>
+  <td>{{ o.id }}</td>
+  <td>{{ o.user.full_name }}</td>
+  <td class="text-nowrap">{{ o.phone or '—' }}</td>
+  <td>{{ o.delivery_address or '—' }}</td>
+  <td>{{ o.pharmacy.name if o.pharmacy else '—' }}</td>
+  <td>{% for it in o.items %}<div class="small">{{ it.medicine.name if it.medicine else 'Dori' }} × {{ it.quantity }}</div>{% endfor %}</td>
+  <td class="text-nowrap">{{ o.total|money }}</td>
+  <td class="text-nowrap">{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+  <td><form method="post" action="{{ url_for('admin.order_status', oid=o.id) }}" class="d-flex gap-1">{{ csrf() }}<select name="status" class="form-select form-select-sm">{% for k, t in statuses.items() %}<option value="{{ k }}" {{ 'selected' if o.status == k }}>{{ t }}</option>{% endfor %}</select><button class="btn btn-sm btn-primary">OK</button></form></td>
+</tr>{% else %}<tr><td colspan="9" class="text-center text-body-secondary">Buyurtmalar yo'q</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

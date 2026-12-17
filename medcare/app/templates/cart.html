@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% from '_macros.html' import csrf with context %}
+{% block title %}Savatcha — MedCare{% endblock %}
+{% block content %}<div class="container py-4"><h2 class="section-title">Savatcha</h2>
+{% if items %}<div class="card mc-card p-3"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Dori</th><th>Narx</th><th style="width:160px">Soni</th><th>Jami</th></tr></thead><tbody>
+{% for m, qty, sub in items %}<tr><td>{{ m.name }}</td><td>{{ m.price|money }}</td><td><form method="post" action="{{ url_for('pharmacy.cart_update', med_id=m.id) }}" class="d-flex gap-1">{{ csrf() }}<input type="number" min="0" max="{{ m.stock }}" name="qty" value="{{ qty }}" class="form-control form-control-sm"><button class="btn btn-sm btn-outline-primary">OK</button></form></td><td>{{ sub|money }}</td></tr>{% endfor %}</tbody></table></div>
+<hr>
+<form method="post" action="{{ url_for('pharmacy.checkout') }}" class="row g-3 mt-1">
+  {{ csrf() }}
+  <div class="col-md-4">
+    <label class="form-label">Telefon raqami</label>
+    <input type="text" name="phone" class="form-control" placeholder="+998 90 123 45 67" value="{{ current_user.phone or '' }}" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Yetkazib berish manzili</label>
+    <input type="text" name="address" class="form-control" placeholder="Ko'cha, uy, mo'ljal" required>
+  </div>
+  <div class="col-md-4">
+    <label class="form-label">Dorixona</label>
+    <select name="pharmacy_id" class="form-select" required>
+      <option value="">Dorixonani tanlang...</option>
+      {% for p in pharmacies or [] %}
+        <option value="{{ p.id }}">{{ p.name }}{% if p.address %} — {{ p.address }}{% endif %}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-12 d-flex justify-content-between align-items-center pt-2">
+    <h4 class="mb-0">Jami: <span class="text-success">{{ total|money }}</span></h4>
+    <button type="submit" class="btn btn-success btn-lg">Buyurtma berish</button>
+  </div>
+</form></div>
+{% else %}<div class="alert alert-light border">Savatchangiz bo'sh. <a href="{{ url_for('pharmacy.index') }}">Dorixonaga o'tish</a></div>{% endif %}</div>{% endblock %}

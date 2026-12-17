@@ -1,0 +1,6 @@
+{% extends 'admin/base.html' %}{% from '_macros.html' import csrf, pager, stars with context %}
+{% block title %}Sharhlar{% endblock %}{% block heading %}Sharhlarni boshqarish{% endblock %}
+{% block content %}<div class="card shadow-sm border-0 p-2"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Sana</th><th>Bemor</th><th>Shifokor</th><th>Baho</th><th>Izoh</th><th></th></tr></thead><tbody>
+{% for r in pag.items %}<tr><td class="text-nowrap">{{ r.created_at.strftime('%d.%m.%Y') }}</td><td>{{ r.user.full_name if r.user else '—' }}</td><td>{{ r.doctor.full_name if r.doctor else '—' }}</td><td>{{ stars(r.rating) }}</td><td class="text-wrap" style="min-width:200px">{{ r.text or '—' }}</td>
+<td><form method="post" action="{{ url_for('admin.review_delete', rid=r.id) }}" data-confirm="Sharh o'chirilsinmi?">{{ csrf() }}<button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button></form></td></tr>
+{% else %}<tr><td colspan="6" class="text-center text-body-secondary py-4">Sharhlar yo'q</td></tr>{% endfor %}</tbody></table></div></div>{{ pager(pag) }}{% endblock %}
